@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.annotation.Profile;
 
 /**
  * Carga los usuarios, categorías y tickets de demostración que se muestran en
@@ -29,6 +30,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  * duplicar información durante los reinicios.</p>
  */
 @Configuration
+@Profile({"dev", "test"})
 public class DevelopmentDataInitializer {
 
     private static final String ADMIN_EMAIL = "admin@soporte.com";
