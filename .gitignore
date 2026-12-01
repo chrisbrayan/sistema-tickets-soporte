@@ -41,3 +41,8 @@ build/
 
 ### Backend build output ###
 /backend/target/
+
+# Credenciales de despliegue
+.env
+.env.*
+!.env.example
