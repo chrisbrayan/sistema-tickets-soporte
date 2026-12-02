@@ -6,6 +6,19 @@
 * **Fidel Quispesivana Huamani** — `fidelQhv`
 
 ---------------------------------------------------------------------------------------------------------------------------------------
+
+## Resumen ejecutivo de la rama deployment
+
+Esta rama contiene la versión desplegada del **Sistema de gestión de tickets de soporte técnico**, una aplicación web para registrar solicitudes de soporte y dar seguimiento a su atención. El frontend está desarrollado con Angular y se integra con una API REST construida en Spring Boot, que persiste la información en MySQL. La autenticación utiliza JWT y el acceso a las funciones se controla por roles.
+
+El sistema contempla los perfiles **USUARIO**, **TECNICO** y **ADMIN**. Incluye registro e inicio de sesión, creación y consulta de tickets, asignación de técnicos, actualización de estados, observaciones e historial, filtros y administración de usuarios y categorías según los permisos correspondientes.
+
+**Estado del proyecto:** desplegado para su revisión en [http://162.243.29.80](http://162.243.29.80).
+
+## Acceso para la revisión docente
+
+La aplicación permite crear una cuenta desde la opción **Registro**. El registro público asigna el rol **USUARIO**, suficiente para iniciar sesión y crear y consultar tickets propios. Si la evaluación requiere probar funciones de **TECNICO** o **ADMIN**, se debe proporcionar una cuenta de demostración habilitada con ese rol. No se incluyen credenciales administrativas reales en este README.
+
 # Sistema de gestión de tickets de soporte técnico
 
 ## APF3 — Frontend Angular integrado con Spring Boot
