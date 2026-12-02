@@ -13,6 +13,9 @@ import com.utp.sistema_tickets.model.Ticket;
 import com.utp.sistema_tickets.model.Usuario;
 import com.utp.sistema_tickets.service.TicketService;
 import com.utp.sistema_tickets.service.UsuarioService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,6 +36,8 @@ import org.springframework.security.core.GrantedAuthority;
 
 @RestController
 @RequestMapping("/api/tickets")
+@Tag(name = "Tickets", description = "Gestión de tickets. USUARIO ve los propios, TECNICO los asignados y ADMIN puede administrar todos.")
+@SecurityRequirement(name = "bearerAuth")
 public class TicketController {
 
     private final TicketService ticketService;
@@ -44,6 +49,7 @@ public class TicketController {
     }
 
     @PostMapping
+    @Operation(summary = "Crear ticket", description = "Disponible para USUARIO y ADMIN. Un usuario crea tickets a su nombre.")
     public ResponseEntity<TicketResponse> crear(@Valid @RequestBody TicketRequest request,
                                                 Authentication authentication) {
         Ticket ticket = toDomain(request, false);
@@ -54,6 +60,7 @@ public class TicketController {
     }
 
     @GetMapping
+    @Operation(summary = "Listar tickets visibles", description = "Devuelve tickets según el rol del usuario autenticado.")
     public ResponseEntity<List<TicketResponse>> listar(Authentication authentication) {
         List<Ticket> tickets;
         if (authentication == null || esAdmin(authentication)) {
@@ -70,6 +77,7 @@ public class TicketController {
     }
 
     @GetMapping("/search")
+    @Operation(summary = "Buscar por estado y categoría", description = "Disponible solo para ADMIN.")
     public ResponseEntity<List<TicketResponse>> buscarPorEstadoYCategoria(
             @RequestParam EstadoTicket estado,
             @RequestParam Long categoriaId) {
@@ -79,6 +87,7 @@ public class TicketController {
     }
 
     @GetMapping("/mis-asignados")
+    @Operation(summary = "Listar tickets asignados", description = "Disponible para TECNICO y ADMIN. El técnico consulta sus propios tickets asignados.")
     public ResponseEntity<List<TicketResponse>> buscarAsignados(
             @RequestParam Long tecnicoId,
             Authentication authentication) {
@@ -91,6 +100,7 @@ public class TicketController {
     }
 
     @GetMapping("/filtrar")
+    @Operation(summary = "Filtrar tickets", description = "Disponible solo para ADMIN. Los filtros son opcionales.")
     public ResponseEntity<List<TicketResponse>> buscarConFiltros(
             @RequestParam(required = false) EstadoTicket estado,
             @RequestParam(required = false) PrioridadTicket prioridad,
@@ -104,11 +114,13 @@ public class TicketController {
     }
 
     @GetMapping("/resumen-por-estado")
+    @Operation(summary = "Obtener resumen por estado", description = "Disponible solo para ADMIN.")
     public ResponseEntity<List<TicketEstadoResumen>> resumenPorEstado() {
         return ResponseEntity.ok(ticketService.resumenPorEstado());
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Consultar ticket", description = "Solo muestra el ticket si el usuario tiene acceso a él.")
     public ResponseEntity<TicketResponse> obtener(@PathVariable Long id,
                                                  Authentication authentication) {
         Ticket ticket;
@@ -123,6 +135,7 @@ public class TicketController {
     }
 
     @GetMapping("/{id}/historial")
+    @Operation(summary = "Consultar historial", description = "El historial visible depende del rol y acceso al ticket.")
     public ResponseEntity<List<TicketHistorialResponse>> historial(@PathVariable Long id,
                                                                     Authentication authentication) {
         if (authentication == null || esAdmin(authentication)) {
@@ -137,6 +150,7 @@ public class TicketController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Actualizar ticket", description = "Disponible solo para ADMIN.")
     public ResponseEntity<TicketResponse> actualizar(@PathVariable Long id,
                                                      @Valid @RequestBody TicketRequest request) {
         Ticket actualizado = ticketService.actualizar(id, toDomain(request, true));
@@ -144,6 +158,7 @@ public class TicketController {
     }
 
     @PatchMapping("/{id}/asignacion")
+    @Operation(summary = "Asignar técnico", description = "Disponible solo para ADMIN.")
     public ResponseEntity<TicketResponse> asignarTecnico(
             @PathVariable Long id,
             @Valid @RequestBody AsignarTecnicoRequest request,
@@ -155,6 +170,7 @@ public class TicketController {
     }
 
     @PatchMapping("/{id}/estado")
+    @Operation(summary = "Cambiar estado", description = "Disponible para TECNICO y ADMIN. El técnico solo puede cambiar tickets asignados a él.")
     public ResponseEntity<TicketResponse> cambiarEstado(
             @PathVariable Long id,
             @Valid @RequestBody CambiarEstadoRequest request,
@@ -169,6 +185,7 @@ public class TicketController {
     }
 
     @PostMapping("/{id}/cerrar")
+    @Operation(summary = "Cerrar ticket", description = "Disponible para los tres roles, sujeto a que el usuario tenga acceso al ticket.")
     public ResponseEntity<TicketResponse> cerrar(
             @PathVariable Long id,
             @Valid @RequestBody CambiarEstadoRequest request,
@@ -191,6 +208,7 @@ public class TicketController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Eliminar ticket", description = "Disponible solo para ADMIN.")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         ticketService.eliminarPorId(id);
         return ResponseEntity.noContent().build();
